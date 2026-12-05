@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+    branches: [korean-localization]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      DALAMUD_HOME: ${{ github.workspace }}/dalamud
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive dalamud.zip -DestinationPath $env:DALAMUD_HOME
+
+      - name: Build
+        run: dotnet build Saucy/Saucy.csproj -c Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Saucy-korean
+          path: Saucy/bin/**/Release/**
+          if-no-files-found: error
