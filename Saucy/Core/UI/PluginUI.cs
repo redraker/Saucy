@@ -277,11 +277,12 @@ public unsafe partial class PluginUI : Window
 
     private static void DrawLanguageSelector()
     {
-        string[] labels = [Loc.T("Automatic"), "English", "简体中文"];
+        string[] labels = [Loc.T("Automatic"), "English", "简体中文", "한국어"];
         var index = C.UiLanguage switch
         {
             null => 0,
             UiLanguage.English => 1,
+            UiLanguage.Korean => 3,
             _ => 2
         };
 
@@ -292,6 +293,7 @@ public unsafe partial class PluginUI : Window
             {
                 0 => null,
                 1 => UiLanguage.English,
+                3 => UiLanguage.Korean,
                 _ => UiLanguage.ChineseSimplified
             };
             Loc.Apply(C.UiLanguage);

@@ -75,14 +75,14 @@ internal static class TriadSettingsUi
             Loc.T("Shows a searchable card list beside the Gold Saucer card UI, including Edit Deck (TriadBuddy-style [No.1] ordering). Also shows NPC search on the main card collection screen."));
 
         var autoRegister = C.AutoRegisterTriadCards;
-        if (ImGui.Checkbox("Register won cards automatically", ref autoRegister))
+        if (ImGui.Checkbox(Loc.T("Register won cards automatically"), ref autoRegister))
         {
             C.AutoRegisterTriadCards = autoRegister;
             C.Save();
         }
         ImGui.SameLine();
         ImGuiComponents.HelpMarker(
-            "Uses Triple Triad card items in your inventory that aren't in your collection yet, once triad automation is idle.");
+            Loc.T("Uses Triple Triad card items in your inventory that aren't in your collection yet, once triad automation is idle."));
     }
 
     private static void DrawDeckOptimizerSettings()

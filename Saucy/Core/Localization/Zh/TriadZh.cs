@@ -206,5 +206,7 @@ internal static class TriadZh
         // Own key rather than Loc.T("{0},", …): a punctuation-only format is not something a
         // translator can act on, and CJK wants the full-width comma.
         ["NPC stats,"] = "NPC 统计，",
+        ["Register won cards automatically"] = "自动登记获得的卡牌",
+        ["Uses Triple Triad card items in your inventory that aren't in your collection yet, once triad automation is idle."] = "在九宫幻卡自动化空闲时，使用背包中尚未收藏的卡牌道具。",
     };
 }

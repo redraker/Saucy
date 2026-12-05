@@ -11,7 +11,8 @@ namespace Saucy.Localization;
 public enum UiLanguage
 {
     English = 0,
-    ChineseSimplified = 1
+    ChineseSimplified = 1,
+    Korean = 2
 }
 
 /// <summary>
@@ -21,6 +22,8 @@ public enum UiLanguage
 public static class Loc
 {
     private static readonly Lazy<Dictionary<string, string>> ZhLazy = new(BuildZh);
+
+    private static readonly Lazy<Dictionary<string, string>> KoLazy = new(BuildKo);
 
     // volatile + local snapshot: Apply() runs on the UI thread while T() is called from the
     // framework thread, so the swap must be published promptly and read exactly once.
@@ -61,7 +64,12 @@ public static class Loc
     public static void Apply(UiLanguage? configured)
     {
         var language = configured ?? DetectClientLanguage();
-        _active = language == UiLanguage.ChineseSimplified ? ZhLazy.Value : null;
+        _active = language switch
+        {
+            UiLanguage.ChineseSimplified => ZhLazy.Value,
+            UiLanguage.Korean => KoLazy.Value,
+            _ => null
+        };
     }
 
     private static UiLanguage DetectClientLanguage()
@@ -69,6 +77,11 @@ public static class Loc
         try
         {
             var code = Svc.PluginInterface.UiLanguage;
+            if (code != null && code.StartsWith("ko", StringComparison.OrdinalIgnoreCase))
+            {
+                return UiLanguage.Korean;
+            }
+
             return code != null && code.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
                 ? UiLanguage.ChineseSimplified
                 : UiLanguage.English;
@@ -82,10 +95,14 @@ public static class Loc
         }
     }
 
-    private static Dictionary<string, string> BuildZh()
+    private static Dictionary<string, string> BuildZh() => Merge(ZhSources);
+
+    private static Dictionary<string, string> BuildKo() => Merge(KoSources);
+
+    private static Dictionary<string, string> Merge(IReadOnlyDictionary<string, string>[] sources)
     {
         var merged = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var source in ZhSources)
+        foreach (var source in sources)
         {
             foreach (var (key, value) in source)
             {
@@ -109,5 +126,16 @@ public static class Loc
         TriadZh.Entries,
         OptimizerZh.Entries,
         ChatZh.Entries
+    ];
+
+    private static IReadOnlyDictionary<string, string>[] KoSources =>
+    [
+        CoreKo.Entries,
+        GamesKo.Entries,
+        StatsKo.Entries,
+        DependenciesKo.Entries,
+        TriadKo.Entries,
+        OptimizerKo.Entries,
+        ChatKo.Entries
     ];
 }
